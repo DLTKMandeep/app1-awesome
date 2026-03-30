@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: app1-awesome
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: app1-awesome
+spec:
+  description: "app1-awesome project managed by ForgeFlow"
+  sourceRepos:
+    - 'https://github.com/org/repo.git'
+    - 'https://charts.helm.sh/stable'
+  destinations:
+    - namespace: app1-awesome-*
+      server: https://kubernetes.default.svc
+    - namespace: argocd
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+    - group: 'rbac.authorization.k8s.io'
+      kind: ClusterRole
+    - group: 'rbac.authorization.k8s.io'
+      kind: ClusterRoleBinding
+  namespaceResourceBlacklist:
+    - group: ''
+      kind: ResourceQuota
+    - group: ''
+      kind: LimitRange
+  roles:
+    - name: developer
+      description: Developer access to app1-awesome
+      policies:
+        - p, proj:app1-awesome:developer, applications, get, app1-awesome/*, allow
+        - p, proj:app1-awesome:developer, applications, sync, app1-awesome/*, allow
+      groups:
+        - app1-awesome-developers
